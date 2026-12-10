@@ -23,7 +23,10 @@ const WindowImportForm = () => {
       try {
         setLoading(true);
         messageApi.open({type: 'loading', content: 'Importing...', key: key});
-        const result: OperationResult = await WindowBridge?.import((file as unknown as File).path);
+        if (!(file instanceof File)) {
+          throw new Error('Select a local window data file');
+        }
+        const result: OperationResult = await WindowBridge.import(file);
         console.log(result);
         messageApi
           .open({
@@ -44,6 +47,8 @@ const WindowImportForm = () => {
           });
       } catch (error) {
         console.error(error);
+        setLoading(false);
+        messageApi.open({type: 'error', content: 'Failed to import window data', key});
       }
     },
     showUploadList: false,

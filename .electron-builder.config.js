@@ -35,7 +35,7 @@ module.exports = async function () {
       'migrations',
       'package.json',
       'node_modules/sqlite3/lib/binding/**/*.node',
-      'node_modules/@tkomde/iohook/**/*.node',
+      'node_modules/@tkomde/iohook/builds/**/*.{node,dll}',
       'node_modules/iconv-corefoundation/lib/*.node',
       'buildResources/**/*',
     ],

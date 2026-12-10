@@ -2,7 +2,7 @@ import {ipcMain} from 'electron';
 import type {DB} from '../../../shared/types/db';
 import {ExtensionDB} from '../db/extension';
 import {copyFileSync, mkdirSync, existsSync, readFileSync, unlinkSync, rmdirSync} from 'fs';
-import extract from 'extract-zip';
+import {extract} from '@electron-internal/extract-zip';
 import {join} from 'path';
 import {getSettings} from '../utils/get-settings';
 import {db} from '../db';

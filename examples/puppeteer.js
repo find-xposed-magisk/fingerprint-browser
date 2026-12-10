@@ -1,7 +1,7 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import puppeteer from 'puppeteer';
+import puppeteer from 'puppeteer-core';
 import {openProfile} from './demo/profiles.js';
 export async function createBrowser(wsEndpoint) {
   const browser = await puppeteer.connect({

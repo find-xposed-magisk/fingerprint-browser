@@ -1,4 +1,4 @@
-import type {Browser, Page} from 'puppeteer';
+import type {Browser, Page} from 'puppeteer-core';
 import type {ICookie} from '../types/cookie';
 import {WindowDB} from '../db/window';
 import type {IP} from '../../../shared/types/ip';

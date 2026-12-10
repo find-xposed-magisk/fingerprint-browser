@@ -1,4 +1,4 @@
-const extract = require('extract-zip');
+import {extract} from '@electron-internal/extract-zip';
 import {join} from 'path';
 import {existsSync, mkdirSync, renameSync, rmdirSync} from 'fs';
 

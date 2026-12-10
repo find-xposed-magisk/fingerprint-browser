@@ -4,7 +4,7 @@ import type {SafeAny} from '../../../shared/types/db';
 import {createLogger} from '../../../shared/utils/logger';
 import {SERVICE_LOGGER_LABEL} from '../constants';
 import {WindowDB} from '../db/window';
-import puppeteer, {type Browser} from 'puppeteer';
+import puppeteer, {type Browser} from 'puppeteer-core';
 
 const logger = createLogger(SERVICE_LOGGER_LABEL);
 

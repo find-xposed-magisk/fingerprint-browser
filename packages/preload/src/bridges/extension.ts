@@ -1,4 +1,4 @@
-import {ipcRenderer} from 'electron';
+import {ipcRenderer, webUtils} from 'electron';
 import type {DB} from '../../../shared/types/db';
 
 export const ExtensionBridge = {
@@ -11,8 +11,13 @@ export const ExtensionBridge = {
   getExtensionWindows: (extensionId: number) =>
     ipcRenderer.invoke('extension-get-windows', extensionId),
   createExtension: (extension: DB.Extension) => ipcRenderer.invoke('extension-create', extension),
-  uploadPackage: (filePath: string, extensionId?: number) =>
-    ipcRenderer.invoke('extension-upload-package', filePath, extensionId),
+  async uploadPackage(file: File, extensionId?: number) {
+    const filePath = webUtils.getPathForFile(file);
+    if (!filePath) {
+      throw new Error('Select a local extension ZIP file');
+    }
+    return ipcRenderer.invoke('extension-upload-package', filePath, extensionId);
+  },
   updateExtension: (extensionId: number, extension: Partial<DB.Extension>) =>
     ipcRenderer.invoke('extension-update', extensionId, extension),
   deleteExtension: (extensionId: number) => ipcRenderer.invoke('extension-delete', extensionId),

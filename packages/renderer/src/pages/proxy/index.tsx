@@ -37,7 +37,7 @@ import {PIN_URL} from '../../../../shared/constants';
 import {MESSAGE_CONFIG} from '/@/constants';
 import {useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import * as ExcelJS from 'exceljs';
+import {utils, write} from 'xlsx';
 
 type ProxyFormProps = {
   proxy_type?: string;
@@ -291,19 +291,12 @@ const Proxy = () => {
   };
 
   const exportProxy = async () => {
-    const data = proxyData.map(item => {
-      return {
-        ...item,
-        proxy: item.proxy,
-      };
-    });
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Proxy');
-    worksheet.addRow(['ID', 'Proxy', 'Proxy Type', 'IP', 'Remark', 'Checker']);
-    data.forEach(item => {
-      worksheet.addRow([item.id, item.proxy, item.proxy_type, item.ip, item.remark, item.ip_checker]);
-    });
-    const buffer = await workbook.xlsx.writeBuffer();
+    const worksheet = utils.aoa_to_sheet([
+      ['ID', 'Proxy', 'Proxy Type', 'IP', 'Remark', 'Checker'],
+      ...proxyData.map(item => [item.id, item.proxy, item.proxy_type, item.ip, item.remark, item.ip_checker]),
+    ]);
+    const workbook = utils.book_new(worksheet, 'Proxy');
+    const buffer = new Uint8Array(write(workbook, {bookType: 'xlsx', type: 'array', compression: true}));
     const result = await CommonBridge?.saveDialog({
       title: 'Export Proxy',
       defaultPath: 'proxy.xlsx',

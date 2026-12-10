@@ -4,12 +4,16 @@ import {restoreOrCreateWindow} from '../src/mainWindow';
 
 import {BrowserWindow} from 'electron';
 
+vi.mock('../../shared/utils/logger', () => ({
+  createLogger: () => ({error: vi.fn()}),
+}));
+
 /**
  * Mock real electron BrowserWindow API
  */
 vi.mock('electron', () => {
   // Use "as unknown as" because vi.fn() does not have static methods
-  const bw = vi.fn() as unknown as MockedClass<typeof BrowserWindow>;
+  const bw = vi.fn(function () {}) as unknown as MockedClass<typeof BrowserWindow>;
   bw.getAllWindows = vi.fn(() => bw.mock.instances);
   bw.prototype.loadURL = vi.fn((_: string, __?: Electron.LoadURLOptions) => Promise.resolve());
   bw.prototype.loadFile = vi.fn((_: string, __?: Electron.LoadFileOptions) => Promise.resolve());
@@ -21,11 +25,13 @@ vi.mock('electron', () => {
   bw.prototype.isMinimized = vi.fn();
   bw.prototype.focus = vi.fn();
   bw.prototype.restore = vi.fn();
+  bw.prototype.setIcon = vi.fn();
+  bw.prototype.setThumbarButtons = vi.fn();
 
-  const app: Pick<Electron.App, 'getAppPath'> = {
-    getAppPath(): string {
-      return '';
-    },
+  const app = {
+    getAppPath: () => '',
+    getPath: () => '',
+    setAppUserModelId: vi.fn(),
   };
 
   // 模拟 ipcMain
@@ -34,7 +40,7 @@ vi.mock('electron', () => {
     // 根据需要模拟其他 ipcMain 方法
   };
 
-  return {BrowserWindow: bw, app, ipcMain};
+  return {BrowserWindow: bw, app, ipcMain, nativeImage: {createFromPath: vi.fn()}};
 });
 
 beforeEach(() => {

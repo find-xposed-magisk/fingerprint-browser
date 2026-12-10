@@ -10,10 +10,9 @@ import {createLogger} from '../../../shared/utils/logger';
 import {SERVICE_LOGGER_LABEL} from '../constants';
 import {randomASCII, randomFloat, randomInt} from '../../../shared/utils';
 import path from 'path';
-import puppeteer from 'puppeteer';
+import puppeteer from 'puppeteer-core';
 import {presetCookie} from '../puppeteer/helpers';
 import {ExtensionDB} from '../db/extension';
-import * as ExcelJS from 'exceljs';
 const logger = createLogger(SERVICE_LOGGER_LABEL);
 export const initWindowService = () => {
   logger.info('init window service...');
@@ -75,13 +74,21 @@ export const initWindowService = () => {
     console.log('export windows');
     try {
       const windows = await WindowDB.all();
-      const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet('Windows');
-      worksheet.addRow(['ID', 'Profile ID', 'Group', 'Name', 'Remark', 'Proxy', 'Last Open', 'Created At']);
-      windows.forEach(window => {
-        worksheet.addRow([window.id, window.profile_id, window.group_name, window.name, window.remark, window.proxy, window.opened_at, window.created_at]);
-      });
-      workbook.xlsx.writeFile('windows.xlsx');
+      const worksheet = XLSX.utils.aoa_to_sheet([
+        ['ID', 'Profile ID', 'Group', 'Name', 'Remark', 'Proxy', 'Last Open', 'Created At'],
+        ...windows.map(window => [
+          window.id,
+          window.profile_id,
+          window.group_name,
+          window.name,
+          window.remark,
+          window.proxy,
+          window.opened_at,
+          window.created_at,
+        ]),
+      ]);
+      const workbook = XLSX.utils.book_new(worksheet, 'Windows');
+      XLSX.writeFile(workbook, 'windows.xlsx');
       return {
         success: true,
         message: 'Export windows successfully',

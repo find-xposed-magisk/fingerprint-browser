@@ -283,10 +283,10 @@ const Extensions = () => {
       customRequest: async ({file, onSuccess, onError}) => {
         try {
           setUploading(true);
-          const result = await ExtensionBridge.uploadPackage(
-            (file as File).path,
-            selectedExtension?.id,
-          );
+          if (!(file instanceof File)) {
+            throw new Error('Select a local extension ZIP file');
+          }
+          const result = await ExtensionBridge.uploadPackage(file, selectedExtension?.id);
           if (result.success) {
             form.setFieldsValue({
               id: result.extensionId,

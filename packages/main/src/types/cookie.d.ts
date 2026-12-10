@@ -1,3 +1,3 @@
-import type {Protocol} from 'puppeteer';
+import type {CookieParam} from 'puppeteer-core';
 
-export type ICookie = Protocol.Network.CookieParam;
+export type ICookie = CookieParam;

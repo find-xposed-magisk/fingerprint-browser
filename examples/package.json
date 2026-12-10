@@ -7,8 +7,8 @@
   "license": "AGPL-version-3.0",
   "private": false,
   "engines": {
-    "node": ">= 14.0.0",
-    "npm": ">= 6.0.0"
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
   },
   "homepage": "",
   "repository": {
@@ -28,8 +28,9 @@
     "test": ""
   },
   "dependencies": {
+    "chrome-power": "file:..",
     "inquirer": "^9.2.12",
     "node-fetch": "^3.3.2",
-    "puppeteer": "^24.2.1"
+    "puppeteer-core": "^26.1.0"
   }
 }

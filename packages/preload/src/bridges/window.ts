@@ -1,11 +1,14 @@
 import type {IpcRendererEvent} from 'electron';
-import {ipcRenderer} from 'electron';
+import {ipcRenderer, webUtils} from 'electron';
 import type {DB, SafeAny} from '../../../shared/types/db';
 
 export const WindowBridge = {
-  async import(file: string) {
-    const result = await ipcRenderer.invoke('window-import', file);
-    return result;
+  async import(file: File) {
+    const filePath = webUtils.getPathForFile(file);
+    if (!filePath) {
+      throw new Error('Select a local window data file');
+    }
+    return ipcRenderer.invoke('window-import', filePath);
   },
 
   async create(window: DB.Window, fingerprints: SafeAny) {

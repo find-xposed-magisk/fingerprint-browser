@@ -90,7 +90,7 @@ async function createWindow() {
 
   // macOS 特定设置
   if (process.platform === 'darwin') {
-    app.dock.setIcon(icon);
+    app.dock?.setIcon(icon);
   }
 
   /**

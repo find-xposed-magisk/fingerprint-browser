@@ -18,7 +18,7 @@ import type {ColumnsType} from 'antd/es/table';
 import type {MenuInfo} from 'rc-menu/lib/interface';
 import {useEffect, useMemo, useState} from 'react';
 import _, {debounce} from 'lodash';
-import * as ExcelJS from 'exceljs';
+import {utils, write} from 'xlsx';
 
 import {
   CloseOutlined,
@@ -344,42 +344,24 @@ const Windows = () => {
 
   const exportWindows = async () => {
     try {
-      // 导出窗口数据
-      const data = windowData.map(item => {
-        return {
-          ...item,
-          proxy: proxies.find(proxy => proxy.id === item.proxy_id)?.proxy,
-        };
-      });
-      
-      const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet('Windows');
-      
-      // 添加表头
-      worksheet.addRow(['ID', 'Profile ID', 'Group', 'Name', 'Remark', 'Tags', 'Proxy', 'Last Open', 'Created At']);
-      
-      // 添加数据
-      data.forEach(item => {
-        worksheet.addRow([
-          item.id, 
-          item.profile_id, 
-          item.group_name, 
-          item.name, 
-          item.remark, 
+      const headers = ['ID', 'Profile ID', 'Group', 'Name', 'Remark', 'Tags', 'Proxy', 'Last Open', 'Created At'];
+      const worksheet = utils.aoa_to_sheet([
+        headers,
+        ...windowData.map(item => [
+          item.id,
+          item.profile_id,
+          item.group_name,
+          item.name,
+          item.remark,
           item.tags ? item.tags.toString().split(',').map(tag => tagMap.get(Number(tag))?.name).join(',') : '',
-          item.proxy,
+          proxies.find(proxy => proxy.id === item.proxy_id)?.proxy,
           item.opened_at ? new Date(item.opened_at + 'Z').toLocaleString() : '',
-          item.created_at ? new Date(item.created_at + 'Z').toLocaleString() : ''
-        ]);
-      });
-
-      // 调整列宽
-      worksheet.columns.forEach(column => {
-        column.width = 20;
-      });
-
-      // 生成 buffer
-      const buffer = await workbook.xlsx.writeBuffer();
+          item.created_at ? new Date(item.created_at + 'Z').toLocaleString() : '',
+        ]),
+      ]);
+      worksheet['!cols'] = headers.map(() => ({wch: 20}));
+      const workbook = utils.book_new(worksheet, 'Windows');
+      const buffer = new Uint8Array(write(workbook, {bookType: 'xlsx', type: 'array', compression: true}));
       
       // 调用主进程的保存对话框
       const result = await CommonBridge?.saveDialog({
